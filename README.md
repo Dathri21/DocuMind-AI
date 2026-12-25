@@ -157,4 +157,190 @@ Initialize the database using the project's database initialization setup.
 
 ### 6. Start the FastAPI Backend
 
+Run the following command from the project root directory:
+
 ```bash
+python -m uvicorn app.main:app --reload
+```
+
+The backend will start at:
+
+```text
+http://127.0.0.1:8000
+```
+
+### 7. Access API Documentation
+
+FastAPI automatically generates interactive API documentation using Swagger UI.
+
+Open the following URL in your browser:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+You can use Swagger UI to:
+- Explore available API endpoints.
+- Register and authenticate users.
+- Upload documents.
+- Extract document content.
+- Ask questions about documents.
+- Generate summaries.
+- Evaluate retrieval performance.
+- Test other available API functionalities.
+
+### 8. Start the Streamlit Frontend
+
+Open a new terminal while keeping the FastAPI backend running.
+
+Activate your virtual environment and execute:
+
+```bash
+streamlit run frontend/app.py
+```
+
+The Streamlit application will open in your browser.
+
+If it does not open automatically, visit:
+
+```text
+http://localhost:8501
+```
+
+### 9. Application Workflow
+
+DocuMind AI follows a Retrieval-Augmented Generation (RAG) workflow to provide context-aware answers from uploaded documents.
+
+**Document Processing Workflow**
+
+1. User registers and logs in using JWT authentication.
+2. User uploads a PDF, DOCX, or TXT document.
+3. The document processor extracts its text.
+4. Extracted text is cleaned and preprocessed.
+5. The chunking service divides the text into smaller overlapping chunks.
+6. Sentence Transformers generates vector embeddings for each chunk.
+7. Embeddings and associated metadata are stored in ChromaDB.
+
+**Question Answering Workflow**
+
+1. User submits a natural-language question.
+2. The question is converted into an embedding.
+3. ChromaDB retrieves semantically similar document chunks.
+4. Contextual retrieval and reranking improve the relevance of retrieved information.
+5. The RAG pipeline combines the question and retrieved context.
+6. Google Gemini 2.5 Flash generates an answer using the supplied context.
+7. The response can be checked against retrieved context using hallucination detection.
+8. Conversation history is maintained for contextual interactions.
+
+### 10. RAG Architecture
+
+The project implements Retrieval-Augmented Generation (RAG), which combines information retrieval with Large Language Model generation.
+
+The RAG pipeline consists of three major stages:
+
+**1. Retrieval**
+- Converts user queries into embeddings.
+- Searches ChromaDB for relevant document chunks.
+- Retrieves relevant information using semantic similarity.
+
+**2. Augmentation**
+- Combines the user's question with retrieved document context.
+- Prepares contextual information for the LLM.
+
+**3. Generation**
+- Sends the augmented prompt to Google Gemini.
+- Generates responses based on the retrieved document information.
+
+This approach helps provide document-grounded answers rather than relying entirely on the LLM's pre-trained knowledge.
+
+### 11. Evaluation and Quality Checks
+
+DocuMind AI includes evaluation components to assess retrieval quality and response reliability.
+
+**RAG Evaluation**
+- Evaluates retrieval performance using relevant keywords.
+- Checks whether retrieved document chunks contain expected information.
+- Helps identify retrieval quality issues.
+
+**Hallucination Detection**
+- Compares generated responses against retrieved document context.
+- Helps identify unsupported information in generated answers.
+
+**Reranking**
+- Improves the ordering of retrieved document passages.
+- Helps prioritize more relevant context for answer generation.
+
+Note: These components provide evaluation and quality-checking mechanisms; they should not be interpreted as a comprehensive benchmark of LLM accuracy.
+
+### 12. Additional Features
+
+| Feature | Description |
+|---|---|
+| Document Summarization | Generates concise summaries of uploaded documents. |
+| Information Extraction | Extracts useful structured information from document content. |
+| Document Comparison | Identifies similarities and differences between documents. |
+| Conversation History | Maintains previous conversations for users. |
+| Contextual Retrieval | Improves retrieval using additional document context. |
+| Reranking | Reorders retrieved passages based on relevance. |
+| Hallucination Detection | Checks generated responses against retrieved context. |
+| RAG Evaluation | Evaluates retrieval using relevant keywords. |
+
+### 13. Testing
+
+The project includes tests for important document-processing and embedding functionalities.
+
+Run the test suite using:
+
+```bash
+pytest
+```
+
+To execute individual tests:
+
+```bash
+pytest test_chunking.py
+pytest test_cleaner.py
+pytest test_embeddings.py
+```
+
+### 14. Security
+
+Security features include:
+
+- JWT-based user authentication.
+- Password hashing.
+- Environment-variable-based configuration.
+- User-specific document ownership.
+- Database-backed user and document management.
+
+Never expose API keys, JWT secrets, or database credentials in public repositories.
+
+### 15. Future Enhancements
+
+Potential improvements include:
+
+- Advanced RAG evaluation using metrics such as Recall@K, Precision@K, MRR, and NDCG.
+- Automated evaluation using frameworks such as RAGAS.
+- Improved hallucination detection using LLM-based verification.
+- Hybrid search combining semantic and keyword retrieval.
+- Advanced reranking using cross-encoder models.
+- Support for additional document formats.
+- Streaming AI responses.
+- Improved document visualization and chat interface.
+- Docker-based deployment.
+- Cloud deployment and scalable document processing.
+
+### 16. Project Structure
+
+Refer to the project architecture above for the complete folder and file organization.
+
+### 17. Author
+
+**Amara Dathri**
+
+- GitHub: https://github.com/Dathri21
+- Project: https://github.com/Dathri21/DocuMind-AI
+
+---
+
+**DocuMind AI – Transforming documents into searchable, intelligent knowledge using Retrieval-Augmented Generation.**
